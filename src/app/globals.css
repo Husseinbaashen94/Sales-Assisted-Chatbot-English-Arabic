@@ -1,0 +1,36 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *), @media (prefers-color-scheme: dark));
+
+:root {
+  --bg: #f8fafc;
+  --fg: #0f172a;
+  --card: #ffffff;
+  --bubble: #eef2f6;
+  --border: #e2e8f0;
+  --muted: #64748b;
+  --accent: #0f766e;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0b1220;
+    --fg: #e2e8f0;
+    --card: #111a2c;
+    --bubble: #1a2539;
+    --border: #23304a;
+    --muted: #94a3b8;
+    --accent: #14b8a6;
+  }
+}
+
+@theme inline {
+  --font-sans: var(--font-plex), system-ui, sans-serif;
+}
+
+html,
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-plex), system-ui, sans-serif;
+}

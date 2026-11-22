@@ -1,0 +1,29 @@
+{
+  "name": { "ar": "متجر نور للإلكترونيات", "en": "Noor Electronics" },
+  "assistantName": { "ar": "سارة", "en": "Sara" },
+  "currency": "SAR",
+  "defaultLanguage": "ar",
+  "description": {
+    "ar": "متجر إلكترونيات في الرياض يبيع الجوالات واللابتوبات والسماعات والأجهزة الذكية، مع توصيل لجميع مدن المملكة.",
+    "en": "An electronics store in Riyadh selling phones, laptops, audio and smart-home devices, delivering across Saudi Arabia."
+  },
+  "policies": {
+    "shipping": "Free delivery over 300 SAR. Riyadh: same/next day. Other cities: 2-4 business days.",
+    "returns": "Returns within 7 days if unopened; 14-day exchange for manufacturing defects.",
+    "warranty": "Official manufacturer warranty on all products (usually 1-2 years).",
+    "payment": "Mada, Visa/Mastercard, Apple Pay, STC Pay, cash on delivery (+20 SAR), Tabby/Tamara installments over 4 months.",
+    "hours": "Saturday-Thursday 10:00-23:00, Friday 16:00-23:00 (Riyadh time)."
+  },
+  "contact": {
+    "whatsapp": "+966500000000",
+    "phone": "+966110000000",
+    "email": "sales@example.com"
+  },
+  "salesGuidelines": [
+    "Ask about the customer's use case and budget before recommending, but never ask more than one or two questions at a time.",
+    "Recommend at most three products, and explain in one line why each fits.",
+    "Mention current offers only if they appear in the product data.",
+    "When the customer shows buying intent, offer to have a sales rep contact them and collect their name and phone number.",
+    "Never invent products, prices, stock or specs that are not in the catalog."
+  ]
+}

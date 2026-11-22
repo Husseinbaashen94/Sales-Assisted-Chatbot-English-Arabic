@@ -1,0 +1,66 @@
+import Anthropic from "@anthropic-ai/sdk";
+import { z } from "zod";
+import { runChat, type ChatEvent } from "@/lib/agent";
+import { rateLimit } from "@/lib/rateLimit";
+
+const Body = z.object({
+  sessionId: z.string().min(8).max(64),
+  language: z.enum(["ar", "en"]).default("ar"),
+  messages: z
+    .array(z.object({ role: z.enum(["user", "assistant"]), content: z.string().min(1).max(4000) }))
+    .min(1)
+    .max(60)
+    .refine((m) => m.length > 0 && m[0].role === "user" && m[m.length - 1].role === "user", {
+      message: "Conversation must start and end with a user message",
+    }),
+});
+
+function clientIp(req: Request): string {
+  return req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || req.headers.get("x-real-ip") || "local";
+}
+
+function errorCode(err: unknown): string {
+  if (err instanceof Anthropic.RateLimitError) return "busy";
+  if (err instanceof Anthropic.AuthenticationError) return "config";
+  if (err instanceof Anthropic.APIError && (err.status ?? 0) >= 500) return "busy";
+  return "unknown";
+}
+
+export async function POST(req: Request) {
+  if (!rateLimit(clientIp(req))) {
+    return Response.json({ error: "rate_limited" }, { status: 429 });
+  }
+
+  const parsed = Body.safeParse(await req.json().catch(() => null));
+  if (!parsed.success) {
+    return Response.json({ error: "bad_request", details: parsed.error.issues }, { status: 400 });
+  }
+  const { sessionId, language, messages } = parsed.data;
+
+  const encoder = new TextEncoder();
+  const body = new ReadableStream<Uint8Array>({
+    async start(controller) {
+      const send = (e: ChatEvent) => controller.enqueue(encoder.encode(JSON.stringify(e) + "\n"));
+      try {
+        for await (const event of runChat(messages, { sessionId, language })) {
+          if (req.signal.aborted) break;
+          send(event);
+        }
+        send({ type: "done" });
+      } catch (err) {
+        console.error("chat error", err);
+        send({ type: "error", message: errorCode(err) });
+      } finally {
+        controller.close();
+      }
+    },
+  });
+
+  return new Response(body, {
+    headers: {
+      "Content-Type": "application/x-ndjson; charset=utf-8",
+      "Cache-Control": "no-cache, no-transform",
+      "X-Accel-Buffering": "no",
+    },
+  });
+}

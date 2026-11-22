@@ -1,0 +1,146 @@
+[
+  {
+    "id": "iphone-17-pro-256",
+    "name": { "ar": "آيفون 17 برو 256 جيجا", "en": "iPhone 17 Pro 256GB" },
+    "category": "phones",
+    "brand": "Apple",
+    "price": 4999,
+    "salePrice": 4699,
+    "stock": 12,
+    "tags": ["ايفون", "جوال", "ابل", "كاميرا", "iphone", "camera", "premium"],
+    "description": {
+      "ar": "شاشة 6.3 بوصة، معالج A19 Pro، ثلاث كاميرات 48 ميجابكسل، بطارية تدوم طوال اليوم.",
+      "en": "6.3-inch display, A19 Pro chip, triple 48MP cameras, all-day battery."
+    },
+    "specs": { "storage": "256GB", "screen": "6.3\"", "warranty": "2 years Apple" }
+  },
+  {
+    "id": "galaxy-s26-ultra-512",
+    "name": { "ar": "سامسونج جالكسي S26 ألترا 512 جيجا", "en": "Samsung Galaxy S26 Ultra 512GB" },
+    "category": "phones",
+    "brand": "Samsung",
+    "price": 5299,
+    "stock": 8,
+    "tags": ["سامسونج", "جوال", "قلم", "كاميرا", "samsung", "galaxy", "s pen", "zoom"],
+    "description": {
+      "ar": "شاشة 6.9 بوصة، قلم S Pen مدمج، كاميرا 200 ميجابكسل مع زوم بصري 5x.",
+      "en": "6.9-inch display, built-in S Pen, 200MP camera with 5x optical zoom."
+    },
+    "specs": { "storage": "512GB", "screen": "6.9\"", "warranty": "2 years Samsung" }
+  },
+  {
+    "id": "redmi-note-15-128",
+    "name": { "ar": "شاومي ريدمي نوت 15 128 جيجا", "en": "Xiaomi Redmi Note 15 128GB" },
+    "category": "phones",
+    "brand": "Xiaomi",
+    "price": 899,
+    "salePrice": 799,
+    "stock": 40,
+    "tags": ["شاومي", "ريدمي", "جوال", "رخيص", "اقتصادي", "budget", "xiaomi", "redmi"],
+    "description": {
+      "ar": "جوال اقتصادي بشاشة AMOLED 120Hz وبطارية 5500 مللي أمبير وشحن سريع 45 واط.",
+      "en": "Budget phone with 120Hz AMOLED, 5500mAh battery and 45W fast charging."
+    },
+    "specs": { "storage": "128GB", "screen": "6.67\"", "warranty": "1 year" }
+  },
+  {
+    "id": "macbook-air-m4-13",
+    "name": { "ar": "ماك بوك إير M4 13 بوصة", "en": "MacBook Air M4 13-inch" },
+    "category": "laptops",
+    "brand": "Apple",
+    "price": 4599,
+    "stock": 6,
+    "tags": ["ماك", "لابتوب", "دراسة", "خفيف", "mac", "macbook", "student", "light"],
+    "description": {
+      "ar": "لابتوب خفيف جداً بمعالج M4، ذاكرة 16 جيجا، تخزين 256 جيجا، بطارية حتى 18 ساعة.",
+      "en": "Ultra-light laptop with M4 chip, 16GB RAM, 256GB SSD, up to 18h battery."
+    },
+    "specs": { "ram": "16GB", "storage": "256GB", "warranty": "1 year Apple" }
+  },
+  {
+    "id": "lenovo-legion-5-rtx5060",
+    "name": { "ar": "لينوفو ليجن 5 بكرت RTX 5060", "en": "Lenovo Legion 5 RTX 5060" },
+    "category": "laptops",
+    "brand": "Lenovo",
+    "price": 5899,
+    "salePrice": 5499,
+    "stock": 4,
+    "tags": ["العاب", "قيمنق", "لابتوب", "مونتاج", "gaming", "lenovo", "legion", "rtx"],
+    "description": {
+      "ar": "لابتوب ألعاب بمعالج Ryzen 7، كرت RTX 5060، شاشة 165Hz، ذاكرة 16 جيجا.",
+      "en": "Gaming laptop with Ryzen 7, RTX 5060, 165Hz screen and 16GB RAM."
+    },
+    "specs": { "ram": "16GB", "storage": "1TB", "gpu": "RTX 5060", "warranty": "2 years" }
+  },
+  {
+    "id": "hp-15-i5",
+    "name": { "ar": "إتش بي 15 بمعالج i5", "en": "HP 15 Core i5" },
+    "category": "laptops",
+    "brand": "HP",
+    "price": 2199,
+    "stock": 15,
+    "tags": ["لابتوب", "دراسة", "مكتب", "اقتصادي", "laptop", "office", "student", "budget"],
+    "description": {
+      "ar": "لابتوب عملي للدراسة والعمل المكتبي، معالج Core i5، ذاكرة 8 جيجا، SSD 512 جيجا.",
+      "en": "Practical laptop for study and office work, Core i5, 8GB RAM, 512GB SSD."
+    },
+    "specs": { "ram": "8GB", "storage": "512GB", "warranty": "1 year" }
+  },
+  {
+    "id": "airpods-pro-3",
+    "name": { "ar": "إيربودز برو 3", "en": "AirPods Pro 3" },
+    "category": "audio",
+    "brand": "Apple",
+    "price": 1049,
+    "stock": 25,
+    "tags": ["سماعة", "سماعات", "ايربودز", "عزل", "airpods", "earbuds", "anc"],
+    "description": {
+      "ar": "سماعات لاسلكية بعزل ضوضاء نشط، صوت محيطي، ومقاومة للماء والعرق.",
+      "en": "Wireless earbuds with active noise cancellation, spatial audio, water and sweat resistant."
+    },
+    "specs": { "battery": "Up to 8h (30h with case)", "warranty": "1 year Apple" }
+  },
+  {
+    "id": "sony-wh1000xm6",
+    "name": { "ar": "سماعة سوني WH-1000XM6", "en": "Sony WH-1000XM6 Headphones" },
+    "category": "audio",
+    "brand": "Sony",
+    "price": 1599,
+    "salePrice": 1399,
+    "stock": 0,
+    "tags": ["سماعة", "سوني", "عزل", "سفر", "headphones", "sony", "anc", "travel"],
+    "description": {
+      "ar": "سماعة رأس بأفضل عزل ضوضاء من سوني، بطارية 30 ساعة، مثالية للسفر.",
+      "en": "Over-ear headphones with Sony's best noise cancelling, 30h battery, ideal for travel."
+    },
+    "specs": { "battery": "30h", "warranty": "1 year" }
+  },
+  {
+    "id": "apple-watch-s11",
+    "name": { "ar": "ساعة أبل سيريس 11", "en": "Apple Watch Series 11" },
+    "category": "wearables",
+    "brand": "Apple",
+    "price": 1799,
+    "stock": 10,
+    "tags": ["ساعة", "ذكية", "رياضة", "صحة", "watch", "smartwatch", "fitness"],
+    "description": {
+      "ar": "ساعة ذكية لتتبع الصحة واللياقة، قياس نبض القلب والنوم، شاشة دائمة التشغيل.",
+      "en": "Smartwatch for health and fitness tracking, heart-rate and sleep monitoring, always-on display."
+    },
+    "specs": { "size": "45mm", "warranty": "1 year Apple" }
+  },
+  {
+    "id": "tp-link-deco-x50-3pack",
+    "name": { "ar": "راوتر شبكي TP-Link Deco X50 (3 قطع)", "en": "TP-Link Deco X50 Mesh Wi-Fi (3-pack)" },
+    "category": "smart-home",
+    "brand": "TP-Link",
+    "price": 999,
+    "stock": 9,
+    "tags": ["راوتر", "واي فاي", "انترنت", "شبكة", "router", "wifi", "mesh"],
+    "description": {
+      "ar": "نظام واي فاي 6 شبكي يغطي حتى 600 متر مربع، مثالي للفلل والبيوت الكبيرة.",
+      "en": "Wi-Fi 6 mesh system covering up to 600 m², ideal for villas and large homes."
+    },
+    "specs": { "coverage": "600 m²", "warranty": "2 years" }
+  }
+]
