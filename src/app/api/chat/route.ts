@@ -19,10 +19,17 @@ function clientIp(req: Request): string {
   return req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || req.headers.get("x-real-ip") || "local";
 }
 
-function errorCode(err: unknown): string {
+const hasEnvCredentials = () => Boolean(process.env.ANTHROPIC_API_KEY || process.env.ANTHROPIC_AUTH_TOKEN);
+
+function errorCode(err: unknown, streamedAnything: boolean): string {
   if (err instanceof Anthropic.RateLimitError) return "busy";
-  if (err instanceof Anthropic.AuthenticationError) return "config";
+  if (err instanceof Anthropic.AuthenticationError || err instanceof Anthropic.PermissionDeniedError) return "config";
   if (err instanceof Anthropic.APIError && (err.status ?? 0) >= 500) return "busy";
+  // A client-side SDK error before any output means the client couldn't even
+  // build the request, which in practice is missing credentials.
+  if (err instanceof Anthropic.AnthropicError && !(err instanceof Anthropic.APIError) && !streamedAnything) {
+    return "config";
+  }
   return "unknown";
 }
 
@@ -40,16 +47,27 @@ export async function POST(req: Request) {
   const encoder = new TextEncoder();
   const body = new ReadableStream<Uint8Array>({
     async start(controller) {
+      let streamedAnything = false;
       const send = (e: ChatEvent) => controller.enqueue(encoder.encode(JSON.stringify(e) + "\n"));
       try {
         for await (const event of runChat(messages, { sessionId, language })) {
           if (req.signal.aborted) break;
+          streamedAnything = true;
           send(event);
         }
         send({ type: "done" });
       } catch (err) {
-        console.error("chat error", err);
-        send({ type: "error", message: errorCode(err) });
+        const code = errorCode(err, streamedAnything);
+        if (code === "config") {
+          console.error(
+            hasEnvCredentials()
+              ? "chat error: Anthropic rejected the API key. Check ANTHROPIC_API_KEY in .env.local."
+              : "chat error: no Anthropic API key. Add ANTHROPIC_API_KEY to .env.local and restart the server.",
+          );
+        } else {
+          console.error("chat error", err);
+        }
+        send({ type: "error", message: code });
       } finally {
         controller.close();
       }
