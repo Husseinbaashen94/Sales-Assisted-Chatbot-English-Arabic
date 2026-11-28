@@ -40,7 +40,27 @@ const DetailsInput = z.object({
   product_id: z.string().describe("Product id from search_products"),
 });
 
-const phonePattern = /^\+?[0-9\s-]{7,20}$/;
+const phonePattern = /^\+?[0-9\s()-]{7,20}$/;
+
+/**
+ * Convert Arabic-Indic (٠-٩) and Persian (۰-۹) digits to 0-9, and drop
+ * direction marks pasted from RTL text, so "٠٥٥ ١٢٣ ٤٥٦٧" is accepted.
+ */
+export function normalizeDigits(text: string): string {
+  return text
+    .replace(/[\u0660-\u0669]/g, (d) => String(d.charCodeAt(0) - 0x0660))
+    .replace(/[\u06F0-\u06F9]/g, (d) => String(d.charCodeAt(0) - 0x06f0))
+    .replace(/[\u200E\u200F\u202A-\u202E\u2066-\u2069]/g, "")
+    .trim();
+}
+
+/** Normalize the phone field, if any, before schema validation. */
+function withNormalizedPhone(input: unknown): unknown {
+  if (input && typeof input === "object" && typeof (input as { phone?: unknown }).phone === "string") {
+    return { ...input, phone: normalizeDigits((input as { phone: string }).phone) };
+  }
+  return input;
+}
 
 const LeadInput = z.object({
   name: z.string().min(1).max(100),
@@ -135,7 +155,7 @@ export async function runTool(name: string, rawInput: unknown, ctx: ToolContext)
     }
 
     case "save_lead": {
-      const parsed = LeadInput.safeParse(rawInput);
+      const parsed = LeadInput.safeParse(withNormalizedPhone(rawInput));
       if (!parsed.success) return fail(`Invalid input: ${parsed.error.message}`);
       const d = parsed.data;
       if (!d.phone && !d.email) return fail("A phone number or email is required. Ask the customer for one.");
@@ -158,7 +178,7 @@ export async function runTool(name: string, rawInput: unknown, ctx: ToolContext)
     }
 
     case "request_human": {
-      const parsed = HandoffInput.safeParse(rawInput);
+      const parsed = HandoffInput.safeParse(withNormalizedPhone(rawInput));
       if (!parsed.success) return fail(`Invalid input: ${parsed.error.message}`);
       const d = parsed.data;
       await upsertLead({

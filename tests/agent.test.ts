@@ -89,4 +89,14 @@ describe("runChat", () => {
     expect(events).toEqual([{ type: "text", text: "Hello!" }]);
     expect(requests).toHaveLength(1);
   });
+
+  it("reports an error instead of an empty reply when Claude never stops calling tools", async () => {
+    const toolTurn = {
+      blocks: [{ type: "tool_use" as const, id: "tu", name: "search_products", input: { query: "x" } }],
+      stop_reason: "tool_use",
+    };
+    const { client } = fakeClient(Array.from({ length: 6 }, () => structuredClone(toolTurn)));
+    const events = await collect(runChat([{ role: "user", content: "hi" }], ctx, client));
+    expect(events.at(-1)).toEqual({ type: "error", message: "unknown" });
+  });
 });

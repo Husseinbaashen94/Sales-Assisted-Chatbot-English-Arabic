@@ -88,4 +88,8 @@ export async function* runChat(
     }
     messages.push({ role: "user", content: results });
   }
+
+  // Claude kept calling tools without answering; don't leave the customer
+  // looking at an empty bubble.
+  yield { type: "error", message: "unknown" };
 }

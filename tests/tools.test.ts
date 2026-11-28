@@ -3,7 +3,7 @@ import { tmpdir } from "os";
 import path from "path";
 import { beforeEach, describe, expect, it } from "vitest";
 import { listLeads } from "@/lib/leads";
-import { runTool, toolDefinitions } from "@/lib/tools";
+import { normalizeDigits, runTool, toolDefinitions } from "@/lib/tools";
 
 const ctx = { sessionId: "session-123456", language: "ar" };
 
@@ -70,5 +70,18 @@ describe("save_lead", () => {
     const [lead] = await listLeads();
     expect(lead.name).toBe("خالد");
     expect(lead.status).toBe("handoff");
+  });
+
+  it("accepts phone numbers typed in Arabic-Indic digits", async () => {
+    const out = await runTool("save_lead", { name: "نورة", phone: "٠٥٥ ١٢٣ ٤٥٦٧", interested_in: [] }, ctx);
+    expect(out.isError).toBeFalsy();
+    const [lead] = await listLeads();
+    expect(lead.phone).toBe("055 123 4567");
+  });
+});
+
+describe("normalizeDigits", () => {
+  it("converts Arabic-Indic and Persian digits and strips direction marks", () => {
+    expect(normalizeDigits("\u200f+٩٦٦ ۵۵۱")).toBe("+966 551");
   });
 });

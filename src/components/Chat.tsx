@@ -4,17 +4,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { Lang, Localized, ProductSummary } from "@/lib/catalog";
 import type { ChatEvent } from "@/lib/agent";
 import { strings } from "@/lib/i18n";
+import { toApiHistory, type Message } from "@/lib/history";
 
-interface Message {
-  id: string;
-  role: "user" | "assistant";
-  text: string;
-  products?: ProductSummary[];
-  leadSaved?: boolean;
-  handoff?: { whatsapp: string; phone: string };
-  error?: string;
-  greeting?: boolean;
-}
 
 interface Props {
   storeName: Localized;
@@ -135,22 +126,17 @@ export default function Chat({ storeName, assistantName, defaultLanguage, varian
   }, []);
 
   const send = useCallback(
-    async (text: string) => {
+    async (text: string, base: Message[] = messages) => {
       const content = text.trim();
       if (!content || busy || !sessionId) return;
       setInput("");
       setBusy(true);
 
       const userMsg: Message = { id: uid(), role: "user", text: content };
-      const history = [...messages, userMsg];
+      const history = [...base, userMsg];
       setMessages([...history, { id: uid(), role: "assistant", text: "" }]);
 
-      const payload = history
-        .filter((m) => !m.greeting && m.text.trim() && !m.error)
-        .map((m) => ({ role: m.role, content: m.text.slice(0, 4000) }))
-        .slice(-40);
-      // The API needs the conversation to start with the customer.
-      while (payload.length && payload[0].role !== "user") payload.shift();
+      const payload = toApiHistory(history);
 
       const controller = new AbortController();
       abortRef.current = controller;
@@ -218,10 +204,7 @@ export default function Chat({ storeName, assistantName, defaultLanguage, varian
     // Drop the failed reply and the message that caused it, then resend that message.
     const lastUser = [...messages].reverse().find((m) => m.role === "user");
     if (!lastUser) return;
-    const idx = messages.lastIndexOf(lastUser);
-    setMessages(messages.slice(0, idx));
-    // Let state settle before resending.
-    setTimeout(() => send(lastUser.text), 0);
+    send(lastUser.text, messages.slice(0, messages.lastIndexOf(lastUser)));
   }, [messages, send]);
 
   const reset = () => {
