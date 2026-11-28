@@ -1,5 +1,7 @@
 # Arabic AI Sales Chatbot — مساعد المبيعات الذكي
 
+[![CI](https://github.com/Husseinbaashen94/Sales-Assisted-Chatbot-English-Arabic/actions/workflows/ci.yml/badge.svg)](https://github.com/Husseinbaashen94/Sales-Assisted-Chatbot-English-Arabic/actions/workflows/ci.yml)
+
 A customer-facing sales assistant for an online store, powered by the AI provider of your choice (Claude, GPT, Gemini, and others). It chats with shoppers in Arabic (matching their dialect) or English, recommends products from your catalog, answers questions about delivery, returns and payment, collects leads, and hands customers to a person when needed.
 
 > [!IMPORTANT]
