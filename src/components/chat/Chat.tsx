@@ -241,10 +241,20 @@ export default function Chat({ store, defaultLanguage, variant = "page" }: Props
             onClick={toggleLang}
             lang={lang === "ar" ? "en" : "ar"}
             aria-label={t.switchLang}
-            className="rounded-full border border-[var(--line)] px-3 py-1.5 text-sm hover:border-[var(--ink-2)]"
+            className="flex h-9 w-9 items-center justify-center rounded-full border border-[var(--line)] text-sm leading-none hover:border-[var(--ink-2)] sm:w-auto sm:px-3.5"
           >
-            <span className="hidden sm:inline">{t.switchLang}</span>
-            <span className="sm:hidden" aria-hidden>
+            {/*
+              Optical centering for the Arabic labels, measured in Readex Pro at line-height 1:
+              ع is mostly tail, so its ink sits 0.36em below the box middle; العربية has tall
+              letters that balance it, so it is only 0.1em low. Latin labels need no shift.
+            */}
+            <span className={`hidden leading-none sm:block ${lang === "en" ? "-translate-y-[0.1em]" : ""}`}>
+              {t.switchLang}
+            </span>
+            <span
+              className={`block leading-none sm:hidden ${lang === "en" ? "-translate-y-[0.36em] text-base/none" : ""}`}
+              aria-hidden
+            >
               {t.switchLangShort}
             </span>
           </button>
