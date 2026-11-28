@@ -1,8 +1,8 @@
 import Anthropic from "@anthropic-ai/sdk";
+import { aiConfig, DEFAULT_ANTHROPIC_MODEL } from "./ai/config";
 import { SYSTEM_PROMPT } from "./prompt";
 import { runTool, toolDefinitions, type ToolContext, type UiEvent } from "./tools";
 
-export const MODEL = process.env.CLAUDE_MODEL ?? "claude-opus-5-5";
 const MAX_TOOL_ROUNDS = 6;
 
 /** Events streamed to the browser, one JSON object per line. */
@@ -22,24 +22,27 @@ type StreamClient = Pick<Anthropic, "beta">;
 
 let defaultClient: Anthropic | undefined;
 function getClient(): Anthropic {
-  defaultClient ??= new Anthropic();
+  // The key may come from AI_API_KEY as well as ANTHROPIC_API_KEY.
+  defaultClient ??= new Anthropic({ apiKey: aiConfig().apiKey ?? null });
   return defaultClient;
 }
 
 /**
- * Run one customer turn: stream Claude's reply, execute any tool calls, and
+ * Run one customer turn with Claude (the Anthropic path; other providers use
+ * ./ai/openaiCompatible.ts): stream the reply, execute any tool calls, and
  * loop until Claude answers without tools. Yields text deltas and UI events.
  */
 export async function* runChat(
   history: ChatTurn[],
   ctx: ToolContext,
   client: StreamClient = getClient(),
+  model: string = aiConfig().model ?? DEFAULT_ANTHROPIC_MODEL,
 ): AsyncGenerator<ChatEvent> {
   const messages: Anthropic.Beta.BetaMessageParam[] = history.map((t) => ({ role: t.role, content: t.content }));
 
   for (let round = 0; round < MAX_TOOL_ROUNDS; round++) {
     const stream = client.beta.messages.stream({
-      model: MODEL,
+      model,
       max_tokens: 16000,
       // Chat replies are short and latency matters; low effort keeps them quick.
       output_config: { effort: "low" },

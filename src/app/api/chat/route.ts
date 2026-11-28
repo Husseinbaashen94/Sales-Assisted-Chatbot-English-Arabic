@@ -1,6 +1,8 @@
-import Anthropic from "@anthropic-ai/sdk";
 import { z } from "zod";
-import { runChat, type ChatEvent } from "@/lib/agent";
+import { runChat, type ChatEvent, type ChatTurn } from "@/lib/agent";
+import { aiConfig, configProblem, type AiConfig } from "@/lib/ai/config";
+import { classifyError } from "@/lib/ai/errors";
+import { runChatCompatible } from "@/lib/ai/openaiCompatible";
 import { isDemoMode, runDemo } from "@/lib/demo";
 import { rateLimit } from "@/lib/rateLimit";
 
@@ -20,22 +22,21 @@ function clientIp(req: Request): string {
   return req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || req.headers.get("x-real-ip") || "local";
 }
 
-const hasEnvCredentials = () => Boolean(process.env.ANTHROPIC_API_KEY || process.env.ANTHROPIC_AUTH_TOKEN);
+/** A configuration mistake the site owner has to fix; customers see the "not set up" message. */
+class SetupError extends Error {}
 
-const isBillingError = (err: unknown) =>
-  err instanceof Anthropic.BadRequestError && /credit balance/i.test(err.message);
-
-function errorCode(err: unknown, streamedAnything: boolean): string {
-  if (err instanceof Anthropic.RateLimitError) return "busy";
-  if (isBillingError(err)) return "config";
-  if (err instanceof Anthropic.AuthenticationError || err instanceof Anthropic.PermissionDeniedError) return "config";
-  if (err instanceof Anthropic.APIError && (err.status ?? 0) >= 500) return "busy";
-  // A client-side SDK error before any output means the client couldn't even
-  // build the request, which in practice is missing credentials.
-  if (err instanceof Anthropic.AnthropicError && !(err instanceof Anthropic.APIError) && !streamedAnything) {
-    return "config";
+/** The model's reply stream for the configured provider, or the rule-based demo. */
+function replyStream(messages: ChatTurn[], ctx: { sessionId: string; language: string }): AsyncGenerator<ChatEvent> {
+  if (isDemoMode()) return runDemo(messages, ctx);
+  let cfg: AiConfig;
+  try {
+    cfg = aiConfig();
+  } catch (err) {
+    throw new SetupError((err as Error).message); // e.g. a typo in AI_PROVIDER
   }
-  return "unknown";
+  const problem = configProblem(cfg);
+  if (problem) throw new SetupError(problem);
+  return cfg.provider === "anthropic" ? runChat(messages, ctx) : runChatCompatible(messages, ctx, cfg);
 }
 
 export async function POST(req: Request) {
@@ -55,27 +56,22 @@ export async function POST(req: Request) {
       let streamedAnything = false;
       const send = (e: ChatEvent) => controller.enqueue(encoder.encode(JSON.stringify(e) + "\n"));
       try {
-        const replies = isDemoMode() ? runDemo(messages, { language }) : runChat(messages, { sessionId, language });
-        for await (const event of replies) {
+        for await (const event of replyStream(messages, { sessionId, language })) {
           if (req.signal.aborted) break;
           streamedAnything = true;
           send(event);
         }
         send({ type: "done" });
       } catch (err) {
-        const code = errorCode(err, streamedAnything);
-        if (code === "config") {
-          console.error(
-            isBillingError(err)
-              ? "chat error: the Anthropic account has no credits. Add credits at platform.claude.com → Billing."
-              : hasEnvCredentials()
-              ? "chat error: Anthropic rejected the API key. Check ANTHROPIC_API_KEY in .env.local."
-              : "chat error: no Anthropic API key. Add ANTHROPIC_API_KEY to .env.local and restart the server.",
-          );
+        if (err instanceof SetupError) {
+          console.error(`chat error: ${err.message}`);
+          send({ type: "error", message: "config" });
         } else {
-          console.error("chat error", err);
+          const { code, hint } = classifyError(err, aiConfig(), streamedAnything);
+          if (hint) console.error(`chat error: ${hint}`);
+          else console.error("chat error", err);
+          send({ type: "error", message: code });
         }
-        send({ type: "error", message: code });
       } finally {
         controller.close();
       }

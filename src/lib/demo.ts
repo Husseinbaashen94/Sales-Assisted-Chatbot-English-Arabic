@@ -1,16 +1,24 @@
 /**
- * Demo mode: a rule-based stand-in for Claude, used when no Anthropic API key is set.
+ * Demo mode: a rule-based stand-in for the AI, used when no AI provider API key is set.
  * It answers greetings, thanks, store policies, "talk to a person", and product searches
  * from the real catalog, so the whole UI can be tried without an API key or credit.
  * It does not understand free-form questions; those get a short "here's what I can do".
  */
 import type { ChatEvent, ChatTurn } from "./agent";
+import { aiConfig, hasCredentials } from "./ai/config";
 import { business, normalize, productSummary, searchProducts, type Lang } from "./catalog";
 import { normalizeDigits } from "./tools";
 
-export const isDemoMode = () =>
-  process.env.DEMO_MODE === "1" ||
-  (process.env.DEMO_MODE !== "0" && !process.env.ANTHROPIC_API_KEY && !process.env.ANTHROPIC_AUTH_TOKEN);
+/** On when DEMO_MODE=1, or when no AI provider key is configured (unless DEMO_MODE=0). */
+export function isDemoMode(): boolean {
+  if (process.env.DEMO_MODE === "1") return true;
+  if (process.env.DEMO_MODE === "0") return false;
+  try {
+    return !hasCredentials(aiConfig());
+  } catch {
+    return false; // a broken AI_PROVIDER is a setup error, reported by the chat route
+  }
+}
 
 type Intent = "greeting" | "howAreYou" | "thanks" | "human" | "delivery" | "payment" | "warranty" | "hours" | "products";
 

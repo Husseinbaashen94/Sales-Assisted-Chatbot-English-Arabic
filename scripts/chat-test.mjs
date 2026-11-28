@@ -6,7 +6,7 @@
  *   npm run chat:test      (all scenarios)
  *   npm run chat:test -- 3 (just scenario 3)
  *
- * This calls Claude for real, so it uses API credit (roughly a few cents per scenario).
+ * This calls your AI provider for real, so it uses API credit (usually a few cents per scenario).
  * Leads it creates are saved with a session id starting "chat-test-".
  */
 
