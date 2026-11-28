@@ -206,3 +206,7 @@ npm run record:demo        # writes docs/demo.gif and docs/demo.webm
 ```
 
 It records a production build so the dev-mode badge doesn't appear. Without an AI key it records demo mode; with one it records the real assistant. To show the WebM as a video player on GitHub, edit the README on github.com and drag `docs/demo.webm` into the editor.
+
+## License
+
+MIT. See [LICENSE](LICENSE).
