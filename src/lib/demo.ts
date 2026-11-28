@@ -28,7 +28,7 @@ const keywords: Record<Exclude<Intent, "products">, string[]> = {
 
 /** Filler words that would otherwise match product descriptions. */
 const stopwords = new Set(
-  "ابغي ابي ابا اريد ودي عندكم عندك فيه في من الي على عن مع او و هل كم وش ايش شو بكم سعر ابحث تحت اقل اكثر حدود ميزانيتي ريال لو سمحت ممكن ابغا want need looking for have you do the a an under below than with and or price sar please is any some show me i".split(
+  "اعرف اكثر عن تفاصيل more about tell details ابغي ابي ابا اريد ودي عندكم عندك فيه في من الي على عن مع او و هل كم وش ايش شو بكم سعر ابحث تحت اقل اكثر حدود ميزانيتي ريال لو سمحت ممكن ابغا want need looking for have you do the a an under below than with and or price sar please is any some show me i".split(
     " ",
   ),
 );
@@ -57,6 +57,10 @@ const copy = {
     pick: "اضغط على أي منتج عشان أعطيك تفاصيله.",
     notFound:
       "ما لقيت منتج يطابق طلبك. جرب تكتب نوع الجهاز، مثل «جوال» أو «لابتوب» أو «سماعات» أو «ساعة».",
+    priceLabel: "السعر:",
+    available: "متوفر الحين ويوصلك بسرعة.",
+    fewLeft: (n: number) => `باقي ${n} قطع بس.`,
+    unavailable: "للأسف غير متوفر حالياً، أقدر أقترح لك بديل.",
     currency: "ر.س",
   },
   en: {
@@ -71,8 +75,23 @@ const copy = {
     onSale: (was: string) => `on sale, was ${was}`,
     pick: "Tap any product and I'll give you the details.",
     notFound: `I couldn't find a match. Try naming the type of device, like "phone", "laptop", "headphones" or "watch".`,
+    priceLabel: "Price:",
+    available: "In stock and ready to ship.",
+    fewLeft: (n: number) => `Only ${n} left.`,
+    unavailable: "Sadly out of stock right now; I can suggest an alternative.",
     currency: "SAR",
   },
+};
+
+const specLabels: Record<string, Record<Lang, string>> = {
+  storage: { ar: "التخزين", en: "Storage" },
+  ram: { ar: "الذاكرة", en: "Memory" },
+  screen: { ar: "الشاشة", en: "Screen" },
+  size: { ar: "المقاس", en: "Size" },
+  gpu: { ar: "كرت الشاشة", en: "Graphics" },
+  battery: { ar: "البطارية", en: "Battery" },
+  coverage: { ar: "التغطية", en: "Coverage" },
+  warranty: { ar: "الضمان", en: "Warranty" },
 };
 
 const highlight = (icon: string, lang: Lang) => business.highlights.find((h) => h.icon === icon)?.[lang] ?? "";
@@ -95,13 +114,36 @@ function searchTerms(text: string): string {
 
 function productReply(text: string, lang: Lang): { text: string; event?: ChatEvent } {
   const c = copy[lang];
-  const numbers = (text.match(/\d{3,6}/g) ?? []).map(Number);
+  // A number is a budget only when the customer says so ("under 3000", "ميزانيتي 5000"),
+  // not when it's part of a product name like "RTX 5060".
+  const budgetCue = /(تحت|اقل|حدود|ميزانيتي|ميزانيه|بحدود|ريال|under|below|less than|budget|max|sar|up to)/.test(text);
+  const numbers = budgetCue ? (text.match(/\d{3,6}/g) ?? []).map(Number) : [];
   const maxPrice = numbers.length ? Math.max(...numbers) : undefined;
   const query = searchTerms(text);
 
   const found = searchProducts({ query: query || undefined, maxPrice, limit: 3 });
   if (!query && maxPrice === undefined) return { text: c.notFound };
   if (found.length === 0) return { text: c.notFound };
+
+  // One clear match (e.g. the customer tapped a product card): describe it instead of listing it.
+  if (found.length === 1) {
+    const s = productSummary(found[0]);
+    const sale = s.salePrice !== null && s.salePrice < s.price;
+    const specs = Object.entries(s.specs).slice(0, 3);
+    return {
+      text: [
+        `**${s.name[lang]}**`,
+        s.description[lang],
+        // Spec values are English; isolate them so "1 year Apple" keeps its order in Arabic text.
+        ...specs.map(([k, v]) => `- ${specLabels[k]?.[lang] ?? k}: ${lang === "ar" ? `\u2068${v}\u2069` : v}`),
+        "",
+        `${c.priceLabel} **${price(sale ? s.salePrice! : s.price, lang)}**${sale ? ` (${c.onSale(price(s.price, lang))})` : ""}. ${
+          s.inStock ? (s.stockLeft ? c.fewLeft(s.stockLeft) : c.available) : c.unavailable
+        }`,
+      ].join("\n"),
+      event: { type: "products", items: [s] },
+    };
+  }
 
   const lines = found.map((p) => {
     const s = productSummary(p);

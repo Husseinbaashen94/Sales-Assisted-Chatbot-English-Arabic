@@ -50,6 +50,12 @@ describe("demo mode", () => {
     expect(r.products).toEqual(["hp-15-i5"]);
   });
 
+  it("describes one product when the customer taps its card", async () => {
+    const r = await reply("Tell me more about the Lenovo Legion 5 RTX 5060", "en");
+    expect(r.products).toEqual(["lenovo-legion-5-rtx5060"]);
+    expect(r.text).toContain("Only 4 left");
+  });
+
   it("shows audio products for سماعات, not phones", async () => {
     const r = await reply("عندكم سماعات؟");
     expect(r.products.sort()).toEqual(["airpods-pro-3", "sony-wh1000xm6"]);

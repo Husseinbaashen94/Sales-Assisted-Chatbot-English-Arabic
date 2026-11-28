@@ -2,6 +2,10 @@
 
 A customer-facing sales assistant for an online store, built on Claude. It chats with shoppers in Arabic (matching their dialect) or English, recommends products from your catalog, answers questions about delivery, returns and payment, collects leads, and hands customers to a human when needed.
 
+![A customer chatting with Sara: greeting, a headphone search with product cards, product details, payment options, a handoff to a person, then the same chat in English](docs/demo.gif)
+
+<sub>Recorded in demo mode (no API key). A sharper video is in [`docs/demo.webm`](docs/demo.webm). Re-record with `npm run record:demo`; see [Recording the demo](#recording-the-demo).</sub>
+
 ## What customers get
 
 - A chat that opens in Arabic, right-to-left, with an English toggle.
@@ -76,6 +80,18 @@ Browser (Chat.tsx) ──POST /api/chat──▶ route.ts ──▶ runChat() (s
 - **Lead storage** is a JSON file at `.data/leads.json` (or `DATA_DIR`). This works on a single server or VM, such as Docker, Railway, Render or a VPS with a persistent disk. On serverless hosts like Vercel the disk isn't persistent, so swap `src/lib/leads.ts` for a database (Postgres, Supabase, etc.); its two functions are the whole interface.
 - **Rate limiting** runs in memory, per instance. If you run several instances, back it with Redis.
 - Consider sending new leads to your CRM, or to WhatsApp or email, from `upsertLead`.
+
+## Recording the demo
+
+The GIF at the top is recorded by a script that chats with the app in a real browser.
+
+```bash
+npm run build
+PORT=3100 npm start        # in another terminal
+npm run record:demo        # writes docs/demo.gif and docs/demo.webm
+```
+
+It records a production build so the dev-mode badge doesn't appear. Without an API key it records demo mode; with one it records the real assistant. To show the WebM as a video player on GitHub instead of the GIF, edit the README on github.com and drag `docs/demo.webm` into the editor; GitHub uploads it and inserts a player link.
 
 ## Development
 
