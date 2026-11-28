@@ -15,6 +15,8 @@ interface Props {
   defaultLanguage: Lang;
   /** "page": full screen with the store panel on wide screens. "widget": chat only, for the embed iframe. */
   variant?: "page" | "widget";
+  /** No API key: replies come from the rule-based demo, and the footer says so. */
+  demo?: boolean;
 }
 
 const STORAGE_KEY = "sales-chat-v1";
@@ -84,7 +86,7 @@ function Avatar({ name, working, size = "md" }: { name: string; working?: boolea
   );
 }
 
-export default function Chat({ store, defaultLanguage, variant = "page" }: Props) {
+export default function Chat({ store, defaultLanguage, variant = "page", demo = false }: Props) {
   const [lang, setLang] = useState<Lang>(defaultLanguage);
   const [sessionId, setSessionId] = useState("");
   const [messages, setMessages] = useState<Message[]>([]);
@@ -420,7 +422,7 @@ export default function Chat({ store, defaultLanguage, variant = "page" }: Props
                 <SendIcon className={lang === "ar" ? "-scale-x-100" : ""} />
               </button>
             </div>
-            <p className="mt-2 text-center text-[11px] text-[var(--muted)]">{t.poweredBy}</p>
+            <p className="mt-2 text-center text-[11px] text-[var(--muted)]">{demo ? t.demoNote : t.poweredBy}</p>
           </div>
         </form>
       </section>

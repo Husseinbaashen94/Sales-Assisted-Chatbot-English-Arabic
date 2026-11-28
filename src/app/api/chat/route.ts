@@ -1,6 +1,7 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { z } from "zod";
 import { runChat, type ChatEvent } from "@/lib/agent";
+import { isDemoMode, runDemo } from "@/lib/demo";
 import { rateLimit } from "@/lib/rateLimit";
 
 const Body = z.object({
@@ -54,7 +55,8 @@ export async function POST(req: Request) {
       let streamedAnything = false;
       const send = (e: ChatEvent) => controller.enqueue(encoder.encode(JSON.stringify(e) + "\n"));
       try {
-        for await (const event of runChat(messages, { sessionId, language })) {
+        const replies = isDemoMode() ? runDemo(messages, { language }) : runChat(messages, { sessionId, language });
+        for await (const event of replies) {
           if (req.signal.aborted) break;
           streamedAnything = true;
           send(event);

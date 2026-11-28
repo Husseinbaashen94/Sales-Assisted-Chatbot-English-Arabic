@@ -42,6 +42,7 @@ export const strings = {
     retry: "إعادة المحاولة",
     switchLang: "English",
     switchLangShort: "EN",
+    demoNote: "وضع تجريبي: ردود جاهزة من بيانات المتجر، بدون ذكاء اصطناعي.",
     poweredBy: "مساعدة ذكية وقد تخطئ، تأكد من السعر والتوفر مع فريقنا قبل الشراء.",
   },
   en: {
@@ -90,6 +91,7 @@ export const strings = {
     retry: "Retry",
     switchLang: "العربية",
     switchLangShort: "ع",
+    demoNote: "Demo mode: ready-made replies from store data, no AI.",
     poweredBy: "AI assistant that can make mistakes. Confirm price and stock with our team before buying.",
   },
 } satisfies Record<Lang, unknown>;

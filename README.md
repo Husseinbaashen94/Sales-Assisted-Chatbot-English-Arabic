@@ -10,6 +10,12 @@ A customer-facing sales assistant for an online store, built on Claude. It chats
 - Lead capture: when a customer wants to buy or wants a callback, the bot asks for their name and phone number and saves them for your sales team.
 - Handoff to a person, with WhatsApp and call buttons, for complaints, bulk orders, custom quotes, or anything the bot can't answer.
 
+## Try it without an API key (demo mode)
+
+If `ANTHROPIC_API_KEY` is empty, the chat runs in demo mode: Sara answers from the store data with simple rules instead of Claude. She replies to greetings and "how are you" in Arabic or English, searches products by type and budget ("لابتوب تحت 3000", "headphones"), answers delivery, payment, warranty and hours questions, and shows the WhatsApp and call buttons when someone asks for a person. The page footer says it's demo mode.
+
+Demo mode doesn't understand open questions, comparisons, or follow-ups, and doesn't save leads. Add an API key for the real assistant. Set `DEMO_MODE=0` in production so a missing key shows the setup error instead of demo replies.
+
 ## What you get
 
 - `/admin`: a table of leads and handoff requests, protected by `ADMIN_TOKEN`.

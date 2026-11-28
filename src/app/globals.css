@@ -61,9 +61,12 @@ body {
   font-family: var(--font-readex), system-ui, sans-serif;
 }
 
-:focus-visible {
-  outline: 2px solid var(--noor);
-  outline-offset: 2px;
+/* In the base layer so a component can still opt out (e.g. the composer, which highlights its frame). */
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--noor);
+    outline-offset: 2px;
+  }
 }
 
 /* The assistant's lamp: glows softly while she is working on a reply. */

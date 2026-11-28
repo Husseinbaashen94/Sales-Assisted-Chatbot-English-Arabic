@@ -115,10 +115,16 @@ export function searchProducts(opts: SearchOptions): Product[] {
       }
       return { p, score };
     })
-    .filter(({ score }) => score > 0)
+    .filter(({ score }) => score > 0);
+
+  // Partial matches are a fallback: "headphones" contains "phones", but once something
+  // matches a word outright, products that only matched part of a word are noise.
+  const best = Math.max(0, ...scored.map(({ score }) => score));
+  const ranked = scored
+    .filter(({ score }) => queryTokens.length === 0 || score * 2 > best)
     .sort((a, b) => b.score - a.score || (b.p.stock > 0 ? 1 : 0) - (a.p.stock > 0 ? 1 : 0));
 
-  return scored.slice(0, limit).map(({ p }) => p);
+  return ranked.slice(0, limit).map(({ p }) => p);
 }
 
 export function getProduct(id: string): Product | undefined {
