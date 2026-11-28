@@ -21,8 +21,12 @@ function clientIp(req: Request): string {
 
 const hasEnvCredentials = () => Boolean(process.env.ANTHROPIC_API_KEY || process.env.ANTHROPIC_AUTH_TOKEN);
 
+const isBillingError = (err: unknown) =>
+  err instanceof Anthropic.BadRequestError && /credit balance/i.test(err.message);
+
 function errorCode(err: unknown, streamedAnything: boolean): string {
   if (err instanceof Anthropic.RateLimitError) return "busy";
+  if (isBillingError(err)) return "config";
   if (err instanceof Anthropic.AuthenticationError || err instanceof Anthropic.PermissionDeniedError) return "config";
   if (err instanceof Anthropic.APIError && (err.status ?? 0) >= 500) return "busy";
   // A client-side SDK error before any output means the client couldn't even
@@ -60,7 +64,9 @@ export async function POST(req: Request) {
         const code = errorCode(err, streamedAnything);
         if (code === "config") {
           console.error(
-            hasEnvCredentials()
+            isBillingError(err)
+              ? "chat error: the Anthropic account has no credits. Add credits at platform.claude.com → Billing."
+              : hasEnvCredentials()
               ? "chat error: Anthropic rejected the API key. Check ANTHROPIC_API_KEY in .env.local."
               : "chat error: no Anthropic API key. Add ANTHROPIC_API_KEY to .env.local and restart the server.",
           );
