@@ -59,18 +59,18 @@ export default function AdminLeads() {
           value={token}
           onChange={(e) => setToken(e.target.value)}
           placeholder="Admin token"
-          className="w-72 max-w-full rounded-lg border border-[var(--border)] bg-[var(--card)] px-3 py-2"
+          className="w-72 max-w-full rounded-lg border border-[var(--line)] bg-[var(--surface)] px-3 py-2"
         />
-        <button className="rounded-lg bg-[var(--accent)] px-4 py-2 font-medium text-white" disabled={!token || loading}>
+        <button className="rounded-lg bg-[var(--ink)] px-4 py-2 font-medium text-[var(--on-ink)] disabled:opacity-40" disabled={!token || loading}>
           {leads ? "Refresh" : "Open"}
         </button>
       </form>
-      {error && <p className="mt-3 text-sm text-rose-600">{error}</p>}
+      {error && <p className="mt-3 text-sm text-[var(--bad)]">{error}</p>}
 
       {leads && (
-        <div className="mt-6 overflow-x-auto rounded-xl border border-[var(--border)] bg-[var(--card)]">
+        <div className="mt-6 overflow-x-auto rounded-xl border border-[var(--line)] bg-[var(--surface)]">
           <table className="w-full text-sm">
-            <thead className="bg-[var(--bubble)] text-start">
+            <thead className="bg-[var(--sunken)] text-start">
               <tr>
                 {["Updated", "Status", "Name", "Contact", "City", "Interested in", "Budget", "Notes"].map((h) => (
                   <th key={h} className="px-3 py-2 text-start font-semibold whitespace-nowrap">
@@ -88,12 +88,12 @@ export default function AdminLeads() {
                 </tr>
               )}
               {leads.map((l) => (
-                <tr key={l.id} className="border-t border-[var(--border)] align-top">
+                <tr key={l.id} className="border-t border-[var(--line)] align-top">
                   <td className="px-3 py-2 whitespace-nowrap">{new Date(l.updatedAt).toLocaleString()}</td>
                   <td className="px-3 py-2">
                     <span
                       className={`rounded-full px-2 py-0.5 text-xs font-medium ${
-                        l.status === "handoff" ? "bg-amber-100 text-amber-800" : "bg-emerald-100 text-emerald-800"
+                        l.status === "handoff" ? "bg-[var(--noor-soft)] text-[var(--noor-text)]" : "bg-[var(--ok-soft)] text-[var(--ok)]"
                       }`}
                     >
                       {l.status === "handoff" ? "Wants a rep" : "New lead"}

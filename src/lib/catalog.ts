@@ -143,3 +143,17 @@ export function productSummary(p: Product) {
 }
 
 export type ProductSummary = ReturnType<typeof productSummary>;
+
+/** What the chat UI shows about the store. */
+export function storeInfo() {
+  return {
+    name: business.name,
+    shortName: business.shortName,
+    assistantName: business.assistantName,
+    description: business.description,
+    highlights: business.highlights,
+    whatsapp: business.contact.whatsapp,
+  };
+}
+
+export const defaultLanguage: Lang = business.defaultLanguage === "en" ? "en" : "ar";

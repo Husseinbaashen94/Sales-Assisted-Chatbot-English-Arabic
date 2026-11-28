@@ -35,14 +35,14 @@ npm run dev                   # http://localhost:3000
 
 ```html
 <script src="https://YOUR-CHAT-DOMAIN/embed.js" defer></script>
-<!-- options: data-position="right" data-color="#0f766e" -->
+<!-- options: data-position="right" data-color="#1b2340" -->
 ```
 
 This adds a floating chat button. Clicking it opens the chat in an iframe.
 
 ## Make it yours
 
-**`data/business.json`** holds your store name, the assistant's name, policies, contact numbers and the sales rules the bot follows. Every field is shown to the model in its system prompt.
+**`data/business.json`** holds your store name, the assistant's name, policies, contact numbers and the sales rules the bot follows. Every field is shown to the model in its system prompt. Two fields are only for the page: `shortName` is the large word on the store panel, and `highlights` are the delivery, payment, warranty and hours lines under it (in Arabic and English). Keep them in step with `policies`.
 
 **`data/products.json`** is your catalog. Each product has Arabic and English names and descriptions, a price, an optional `salePrice`, `stock`, and `tags`. Tags help search, so add the words customers actually type, in both languages and in dialect (for example `جوال`, `موبايل`, `phone`). The file is checked when the server starts, so a typo fails at startup instead of mid-chat.
 

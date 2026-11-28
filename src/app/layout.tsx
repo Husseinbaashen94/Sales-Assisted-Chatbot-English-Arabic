@@ -1,28 +1,30 @@
 import type { Metadata, Viewport } from "next";
-import { IBM_Plex_Sans_Arabic } from "next/font/google";
+import { Readex_Pro } from "next/font/google";
 import { business } from "@/lib/catalog";
 import "./globals.css";
 
-const plex = IBM_Plex_Sans_Arabic({
-  variable: "--font-plex",
+const readex = Readex_Pro({
+  variable: "--font-readex",
   subsets: ["arabic", "latin"],
-  weight: ["400", "500", "600", "700"],
 });
 
 export const metadata: Metadata = {
-  title: `${business.name.ar} | ${business.assistantName.ar} — مساعد المبيعات`,
+  title: `${business.assistantName.ar} | ${business.name.ar}`,
   description: business.description.ar,
 };
 
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#0f766e",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+    { media: "(prefers-color-scheme: dark)", color: "#1a2039" },
+  ],
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang={business.defaultLanguage} dir={business.defaultLanguage === "ar" ? "rtl" : "ltr"} className={`${plex.variable} h-full antialiased`}>
+    <html lang={business.defaultLanguage} dir={business.defaultLanguage === "ar" ? "rtl" : "ltr"} className={`${readex.variable} h-full antialiased`}>
       <body className="h-full">{children}</body>
     </html>
   );

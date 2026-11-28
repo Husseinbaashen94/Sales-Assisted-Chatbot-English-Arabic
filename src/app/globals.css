@@ -2,35 +2,106 @@
 
 @custom-variant dark (&:where(.dark, .dark *), @media (prefers-color-scheme: dark));
 
+/*
+ * Noor means "light": a night-indigo surface with one amber light.
+ * Amber is reserved for things that matter: prices, focus, the assistant's glow.
+ */
 :root {
-  --bg: #f8fafc;
-  --fg: #0f172a;
-  --card: #ffffff;
-  --bubble: #eef2f6;
-  --border: #e2e8f0;
-  --muted: #64748b;
-  --accent: #0f766e;
+  --bg: #eef0f5; /* mist */
+  --surface: #ffffff; /* paper: cards, assistant bubbles */
+  --sunken: #f5f6f9;
+  --ink: #1b2340; /* night: header, user bubbles, store panel */
+  --ink-2: #2a3460;
+  --on-ink: #f3f4f8;
+  --on-ink-muted: #a9b0c9;
+  --fg: #22283d;
+  --muted: #6b7186;
+  --line: #dde1ea;
+  --noor: #e9a23b; /* the light */
+  --noor-text: #8a5a0c; /* amber that passes contrast on white */
+  --noor-soft: #fbf0db;
+  --ok: #1e7f55;
+  --ok-soft: #e3f3ea;
+  --bad: #b8392f;
+  --bad-soft: #fbe9e7;
+  --whatsapp: #1a8f4c;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #0b1220;
-    --fg: #e2e8f0;
-    --card: #111a2c;
-    --bubble: #1a2539;
-    --border: #23304a;
-    --muted: #94a3b8;
-    --accent: #14b8a6;
+    --bg: #10142a;
+    --surface: #1a2039;
+    --sunken: #151a31;
+    --ink: #262f58;
+    --ink-2: #333d6c;
+    --on-ink: #f3f4f8;
+    --on-ink-muted: #a9b0c9;
+    --fg: #e6e8f0;
+    --muted: #9aa0b5;
+    --line: #2b3254;
+    --noor: #f0b04f;
+    --noor-text: #f0b04f;
+    --noor-soft: #33291a;
+    --ok: #5cc98f;
+    --ok-soft: #173126;
+    --bad: #f08a80;
+    --bad-soft: #3a1d1c;
+    --whatsapp: #1f9d55;
   }
 }
 
 @theme inline {
-  --font-sans: var(--font-plex), system-ui, sans-serif;
+  --font-sans: var(--font-readex), system-ui, sans-serif;
 }
 
 html,
 body {
   background: var(--bg);
   color: var(--fg);
-  font-family: var(--font-plex), system-ui, sans-serif;
+  font-family: var(--font-readex), system-ui, sans-serif;
+}
+
+:focus-visible {
+  outline: 2px solid var(--noor);
+  outline-offset: 2px;
+}
+
+/* The assistant's lamp: glows softly while she is working on a reply. */
+@keyframes noor-glow {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--noor) 55%, transparent);
+  }
+  50% {
+    box-shadow: 0 0 0 7px color-mix(in srgb, var(--noor) 0%, transparent);
+  }
+}
+.noor-working {
+  animation: noor-glow 1.6s ease-in-out infinite;
+}
+
+@keyframes dot {
+  0%,
+  80%,
+  100% {
+    opacity: 0.25;
+  }
+  40% {
+    opacity: 1;
+  }
+}
+.typing-dot {
+  animation: dot 1.2s infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .noor-working,
+  .typing-dot {
+    animation: none;
+  }
+}
+
+.scroll-quiet {
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
 }

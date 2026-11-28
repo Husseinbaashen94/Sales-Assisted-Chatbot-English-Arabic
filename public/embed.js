@@ -1,7 +1,7 @@
 /*
  * Sales chat widget. Add to any site:
  *   <script src="https://YOUR-CHAT-DOMAIN/embed.js" defer></script>
- * Optional attributes: data-position="left|right" data-color="#0f766e"
+ * Optional attributes: data-position="left|right" data-color="#1b2340"
  */
 (function () {
   if (window.__salesChatLoaded) return;
@@ -10,7 +10,7 @@
   var script = document.currentScript;
   var origin = new URL(script.src).origin;
   var side = script.getAttribute("data-position") === "right" ? "right" : "left";
-  var color = script.getAttribute("data-color") || "#0f766e";
+  var color = script.getAttribute("data-color") || "#1b2340";
 
   var frame = document.createElement("iframe");
   frame.src = origin + "/widget";

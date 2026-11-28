@@ -1,12 +1,44 @@
 {
-  "name": { "ar": "متجر نور للإلكترونيات", "en": "Noor Electronics" },
-  "assistantName": { "ar": "سارة", "en": "Sara" },
+  "name": {
+    "ar": "متجر نور للإلكترونيات",
+    "en": "Noor Electronics"
+  },
+  "shortName": {
+    "ar": "نور",
+    "en": "Noor"
+  },
+  "assistantName": {
+    "ar": "سارة",
+    "en": "Sara"
+  },
   "currency": "SAR",
   "defaultLanguage": "ar",
   "description": {
     "ar": "متجر إلكترونيات في الرياض يبيع الجوالات واللابتوبات والسماعات والأجهزة الذكية، مع توصيل لجميع مدن المملكة.",
     "en": "An electronics store in Riyadh selling phones, laptops, audio and smart-home devices, delivering across Saudi Arabia."
   },
+  "highlights": [
+    {
+      "icon": "truck",
+      "ar": "توصيل مجاني فوق 300 ريال، والرياض نفس اليوم أو اليوم التالي",
+      "en": "Free delivery over 300 SAR, same or next day in Riyadh"
+    },
+    {
+      "icon": "card",
+      "ar": "مدى، Apple Pay، STC Pay، والتقسيط مع تابي وتمارا",
+      "en": "Mada, Apple Pay, STC Pay, and Tabby or Tamara installments"
+    },
+    {
+      "icon": "shield",
+      "ar": "ضمان الوكيل الرسمي على كل المنتجات",
+      "en": "Official manufacturer warranty on every product"
+    },
+    {
+      "icon": "clock",
+      "ar": "نستقبلك من السبت للخميس 10ص–11م، والجمعة 4م–11م",
+      "en": "Sat–Thu 10am–11pm, Fri 4pm–11pm"
+    }
+  ],
   "policies": {
     "shipping": "Free delivery over 300 SAR. Riyadh: same/next day. Other cities: 2-4 business days.",
     "returns": "Returns within 7 days if unopened; 14-day exchange for manufacturing defects.",
